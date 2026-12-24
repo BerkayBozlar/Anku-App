@@ -118,7 +118,7 @@ class _ReminderFormState extends ConsumerState<_ReminderForm> {
   }
 
   /// Seçici kapanınca klavye yeniden açılıp formu itmesin.
-  void _hideKeyboard() => FocusScope.of(context).unfocus();
+  void _hideKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
 
   Future<void> _pickDay() async {
     _hideKeyboard();

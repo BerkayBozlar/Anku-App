@@ -198,6 +198,21 @@ void main() {
     );
   });
 
+  testWidgets('tarih seçilince klavye yeniden açılmaz', (tester) async {
+    await open(tester);
+    await tester.tap(find.byTooltip('Hatırlatıcı ekle').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextFormField));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tamam'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('bugün biten kayıt için yarın önerilmez', (tester) async {
     entries = [calendarJson(1, 'Son başvuru', day(-3), day(0))];
     await open(tester);
