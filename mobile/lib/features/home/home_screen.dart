@@ -7,13 +7,12 @@ import '../auth/session_controller.dart';
 import '../health/api_health_card.dart';
 
 class _Module {
-  const _Module(this.title, this.icon, {this.route});
+  const _Module(this.title, this.icon, {required this.route});
 
   final String title;
   final IconData icon;
 
-  /// Henüz yapılmamış modüllerde null.
-  final String? route;
+  final String route;
 }
 
 const _modules = [
@@ -27,7 +26,7 @@ const _modules = [
   _Module('Kulüpler ve Etkinlikler', Icons.groups_outlined, route: '/discover'),
   _Module('Yemekhane', Icons.restaurant_outlined, route: '/meals'),
   _Module('Akademik Takvim', Icons.event_note_outlined, route: '/calendar'),
-  _Module('Not Hesaplama', Icons.calculate_outlined),
+  _Module('Not Hesaplama', Icons.calculate_outlined, route: '/grades'),
 ];
 
 class HomeScreen extends StatelessWidget {
@@ -120,32 +119,26 @@ class _ModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final enabled = module.route != null;
 
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: enabled ? () => context.go(module.route!) : null,
-        child: Opacity(
-          opacity: enabled ? 1 : 0.5,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(module.icon, size: 32, color: theme.colorScheme.primary),
-                const SizedBox(height: 8),
-                Text(
-                  module.title,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium,
-                ),
-                if (!enabled)
-                  Text('Yakında', style: theme.textTheme.labelSmall),
-              ],
-            ),
+        onTap: () => context.go(module.route),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(module.icon, size: 32, color: theme.colorScheme.primary),
+              const SizedBox(height: 8),
+              Text(
+                module.title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
           ),
         ),
       ),
