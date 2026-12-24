@@ -62,6 +62,24 @@ Ana sayfadaki **Duyurular** (`/announcements`) ve **Yemekhane** (`/meals`) kartl
 - Yemekhane bugünden başlayan 7 günün ortak öğle menüsünü (`GET /api/meal-menus?from&to`) gösterir. Önceki/sonraki 7 güne geçilir, bugün vurgulanır; menüsü olmayan günler (hafta sonu, tatil) ayrıca belirtilir. Kalori, kaynak adı, son güncelleme ve resmî kaynak bağlantısı listenin altındadır.
 - Bağlantı hatası (API mesajı + tekrar dene), boş liste ve kaldırılmış duyuru için Türkçe durumlar vardır. Yeni içerik bildirimi 8. hafta kapsamındadır.
 
+## Ders ve sınav programı
+
+Ana sayfadaki **Ders Programı** kartı (`/schedule`) ders ve sınav programı için birer görsel tutar.
+
+- **Galeriden seç** (`image_picker`) ile eklenir, **Değiştir** ve onaylı **Sil** ile yönetilir. Görsele dokununca tam ekran açılır; iki parmakla veya çift dokunarak yakınlaştırılır.
+- Görsel uygulamanın özel klasörüne kopyalanır, sunucuya gönderilmez. Yeni kopya tamamlanmadan eskisi silinmez. Eni 4096 pikselden büyük görseller küçültülür.
+- Görseller hesaba değil cihaza bağlıdır; çıkış yapınca silinmez, aynı telefonda başka hesapla da görünür.
+
+## Akademik takvim ve hatırlatıcılar
+
+**Akademik Takvim** kartı `/calendar`, sağ üstteki zil `/calendar/reminders` sayfasını açar. Uç noktalar `docs/api-sozlesmesi.md`'deki 6. hafta bölümündedir.
+
+- Takvim yılın bütün kayıtlarını ay başlıklarıyla listeler: kalan gün, dönem süzgeci (Güz/Bahar), geçmiş tarihleri gösterme, birden çok yıl varsa yıl seçimi, resmî belge bağlantısı.
+- Bir tarihin zil simgesiyle (1 hafta/3 gün/1 gün önce, başlangıç veya son gün) ya da **Yeni hatırlatıcı** ile serbest başlıklı hatırlatıcı kurulur; dokununca düzenlenir.
+- Saatler Türkiye saatidir (`Europe/Istanbul`, `timezone`). Hatırlatıcılar yalnızca cihazda saklanır, hesaba bağlı değildir ve bildirimler internetsiz de gelir; telefon yeniden başlayınca bildirimler yeniden kurulur.
+- Bildirimler `flutter_local_notifications` ile gösterilir. Android'de tam zamanlı alarm kullanılır (`USE_EXACT_ALARM`); Android 12'de bu izin kapatılırsa bildirim bir saate kadar gecikebilir. İzin verilmemişse hatırlatıcı kaydedilir ve ekranda uyarı görünür.
+- Takvim açıldığında bağlı hatırlatıcılar güncel kayıtlarla karşılaştırılır. Tarih değişmiş veya kayıt kalkmışsa hatırlatıcıda uyarı çıkar; zaman kendiliğinden değiştirilmez.
+
 ## Etkinlik yönetimi (Yönetici)
 
 Yönetim → Etkinlikler (`/admin/events`). Uç noktalar `docs/api-sozlesmesi.md`'deki Events sözleşmesidir.
@@ -86,6 +104,7 @@ lib/
     theme/               renkler, tema
     format.dart          tarih biçimleri, Türkçe gün adları
     open_link.dart       bağlantıyı tarayıcıda açma
+    campus_time.dart     Türkiye saati, saat dilimsiz günler
   features/
     home/                ana sayfa, modül kartları
     events/              etkinlik modelleri, API istemcisi, yönetim ekranları
@@ -93,6 +112,9 @@ lib/
     discover/            öğrenci kulüp/etkinlik listeleri ve ayrıntıları
     announcements/       duyuru listesi ve ayrıntısı
     meals/               yemekhane haftalık menüsü
+    schedule/            ders/sınav programı görselleri
+    calendar/            akademik takvim
+    reminders/           hatırlatıcılar ve yerel bildirimler
     health/              API bağlantı kontrolü
     map/                 Tandoğan kampüs haritası (MapLibre + OpenStreetMap)
 ```

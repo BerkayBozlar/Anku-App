@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../features/admin/admin_screen.dart';
 import '../../features/announcements/announcement_detail_screen.dart';
 import '../../features/announcements/announcements_screen.dart';
+import '../../features/calendar/academic_calendar_screen.dart';
 import '../../features/meals/meal_menu_screen.dart';
+import '../../features/reminders/reminders_screen.dart';
+import '../../features/schedule/schedule_screen.dart';
 import '../../features/auth/auth_models.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/register_screen.dart';
@@ -20,16 +23,31 @@ import '../../features/home/home_screen.dart';
 import '../../features/map/campus_map_screen.dart';
 import '../../features/profile/profile_screen.dart';
 
+/// Hatırlatıcı bildirimine dokununca açılan sayfa.
+const remindersLocation = '/calendar/reminders';
+
 final routerProvider = Provider<GoRouter>((ref) {
   // Oturum değişince yönlendirme kuralları yeniden çalışsın
   final refresh = ValueNotifier(0);
   ref.listen(sessionProvider, (_, _) => refresh.value++);
 
+  var openRemindersAfterLogin = false;
   final router = GoRouter(
     initialLocation: '/',
     refreshListenable: refresh,
-    redirect: (context, state) =>
-        authRedirect(ref.read(sessionProvider), state.matchedLocation),
+    redirect: (context, state) {
+      final location = state.matchedLocation;
+      final target = authRedirect(ref.read(sessionProvider), location);
+      // Bildirime oturum bittikten sonra dokunulduysa girişten sonra oraya dön
+      if (target == '/login') {
+        openRemindersAfterLogin = location == remindersLocation;
+      } else if (target == '/' && location == '/login') {
+        final openReminders = openRemindersAfterLogin;
+        openRemindersAfterLogin = false;
+        if (openReminders) return remindersLocation;
+      }
+      return target;
+    },
     routes: [
       GoRoute(
         path: '/splash',
@@ -136,6 +154,20 @@ final _tabs = <_Tab>[
       GoRoute(
         path: 'meals',
         builder: (context, state) => const MealMenuScreen(),
+      ),
+      GoRoute(
+        path: 'schedule',
+        builder: (context, state) => const ScheduleScreen(),
+      ),
+      GoRoute(
+        path: 'calendar',
+        builder: (context, state) => const AcademicCalendarScreen(),
+        routes: [
+          GoRoute(
+            path: 'reminders',
+            builder: (context, state) => const RemindersScreen(),
+          ),
+        ],
       ),
     ],
   ),
