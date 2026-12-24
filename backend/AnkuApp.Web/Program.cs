@@ -63,6 +63,9 @@ HttpMessageHandler NoRedirectHandler() => new SocketsHttpHandler { AllowAutoRedi
 builder.Services.AddHttpClient<ClubsApiClient>(ConfigureApi)
     .ConfigurePrimaryHttpMessageHandler(NoRedirectHandler)
     .AddHttpMessageHandler<AccessTokenHandler>();
+builder.Services.AddHttpClient<CampusLocationsApiClient>(ConfigureApi)
+    .ConfigurePrimaryHttpMessageHandler(NoRedirectHandler)
+    .AddHttpMessageHandler<AccessTokenHandler>();
 builder.Services.AddHttpClient<EventsApiClient>(ConfigureApi)
     .ConfigurePrimaryHttpMessageHandler(NoRedirectHandler)
     .AddHttpMessageHandler<AccessTokenHandler>();

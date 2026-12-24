@@ -99,7 +99,7 @@ Berkay'ın iki plan belgesindeki aynı görev, `feature/week6-academic-calendar`
 
 ## Hafta 7 — Harita ve not hesaplayıcı
 
-- [ ] **B** CampusLocations verisi (bina/tesis, koordinat, erişilebilirlik) ve API; test
+- [x] **B** CampusLocations verisi (bina/tesis, koordinat, erişilebilirlik) ve API; portal etkinlik formunda konum seçimi; test ([7. hafta rehberi](hafta7-backend.md))
 - [ ] **Y** MapLibre + OSM ile Tandoğan işaretleri, arama, geolocator ile GPS konumu, temel yönlendirme
 - [ ] **Y** Not hesaplayıcı: sınırsız kalem, ağırlık, hedef final, ulaşılamayan hedef uyarısı, baraj kontrolü
 

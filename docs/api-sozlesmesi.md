@@ -1,5 +1,5 @@
 AnküApp API Sözleşmesi
-Durum: 6. hafta akademik takvim API'siyle güncellenmiştir (15 Kasım 2026).
+Durum: 7. hafta kampüs konumları API'siyle güncellenmiştir (24 Aralık 2026).
 Kapsam: ASP.NET Core Web API ile Flutter ve MVC istemcilerinin veri alışverişi.
 Kimlik doğrulama, sağlık kontrolü, kulüpler ve etkinlikler bölümleri uygulanmış uç noktaları anlatır. API/MVC entegrasyon kontrolü ve demo verisi için docs/demo-hafta4.md belgesini kullanın.
 Temel adresler ve ortak kurallar
@@ -468,3 +468,67 @@ Yönetici için 204; bulunamayan kayıt 404. Kaynakta hâlâ bulunan otomatik ka
 Yönetici için resmî PDF'yi hemen yeniler; gövde gerekmez. Kaynak adresi yapılandırmadadır. 5. haftanın `ContentSyncResult` biçimini kullanır: başarı 200, bozuk/erişilemeyen kaynak 503 mesaj, aynı kaynak için devam eden yenileme 409 mesaj. İşlem ya tamamen kaydedilir ya geri alınır; hata önceki takvimi ve son başarı zamanını silmez. İçe aktarılan satır sayısı `imported`, yazılan/güncellenen/kaldırılan satır sayısı `changed`; değişmeyen satır da yeniden yazılabilir. Ortak yönetici `GET /api/content-sync` listesinde yeni `id: "academic-calendar"` kaynağı görünür; istemci kaynak sayısını sabit iki varsaymamalıdır.
 
 **Mobil hatırlatıcı entegrasyonu:** `startDate` ve `endDate` saat dilimsiz günlerdir, UTC'ye çevrilmemelidir. Kullanıcının seçtiği gün ve saatle cihaz üzerinde bildirim oluşturulur. `retrievedAt` UTC kayıt zamanıdır. Yerel hatırlatıcıyı `id` ile ilişkilendirirken takvim tarihi değişikliği ve silinen/yeniden oluşturulan kayıtları ele alın; backend yerel bildirimi kendiliğinden güncellemez. Görsel saklama, kişisel hatırlatıcı ve yerel bildirim bu backend API'sinin parçası değildir.
+
+## 7. hafta — Kampüs konumları (uygulandı)
+
+Tüm çağrılar JWT ister. Üç rol de okuyabilir; ekleme, düzenleme ve silme yalnızca Yönetici rolüne açıktır. [Veri kaynağı ve test rehberi](hafta7-backend.md).
+
+### GET /api/campus-locations
+
+Örnek: `/api/campus-locations?search=kimya&type=Academic`
+
+- `search`: isteğe bağlı, en fazla 100 karakter. Ad ve açıklamada arar; büyük/küçük harf ve Türkçe harf farkı gözetmez (`kutuphane` = `KÜTÜPHANE`). Birden fazla kelimenin hepsi geçmelidir.
+- `type`: isteğe bağlı, tam olarak `Academic`, `Administrative`, `Library`, `Food`, `Sports`, `Culture` veya `Service`. Başka değer 400 döner.
+- `campus`: isteğe bağlı, tam eşleşir (`Tandoğan`).
+- Harita bütün işaretleri birlikte gösterdiği için sayfalama yoktur; sıralama ada göredir.
+
+```json
+{
+  "items": [
+    {
+      "id": 5,
+      "name": "Merkez Kantin",
+      "campus": "Tandoğan",
+      "type": "Food",
+      "description": "Kantin, kafeterya",
+      "latitude": 39.935846,
+      "longitude": 32.831207,
+      "wheelchairAccess": "No",
+      "accessibilityInfo": null,
+      "sourceUrl": "https://www.openstreetmap.org/node/1198297518"
+    }
+  ],
+  "totalCount": 1,
+  "message": null
+}
+```
+
+Sonuç yoksa HTTP 200, boş `items` ve açıklayıcı `message` döner. `id` değerleri veritabanına göre değişir; koda sabitlenmemelidir. Eski demo konumlarında `latitude`, `longitude` ve bilinen bir `type` bulunmayabilir; istemci bunları haritada göstermemelidir.
+
+`wheelchairAccess`: `Yes`, `Limited`, `No` veya `Unknown`. `Unknown` "erişilemez" değil, "doğrulanmadı" demektir ve kullanıcıya öyle gösterilmelidir.
+
+### GET /api/campus-locations/{id}
+
+Tek öğeyi yukarıdaki biçimde, kayıt yoksa 404 ve `{ "message": "..." }` döndürür.
+
+### POST /api/campus-locations ve PUT /api/campus-locations/{id}
+
+```json
+{
+  "name": "Örnek Bina",
+  "campus": "Tandoğan",
+  "type": "Academic",
+  "description": "Binadaki bölümler",
+  "latitude": 39.9365,
+  "longitude": 32.8305,
+  "wheelchairAccess": "Limited",
+  "accessibilityInfo": "Arka girişte rampa var.",
+  "sourceUrl": null
+}
+```
+
+`name` (en fazla 150), `type`, `latitude` ve `longitude` zorunludur. `campus` verilmezse `Tandoğan`, `wheelchairAccess` verilmezse `Unknown` olur. `description`, `accessibilityInfo` ve `sourceUrl` isteğe bağlı, en fazla 500 karakterdir. Koordinat Ankara çevresinde olmalıdır (enlem 39,5–40,5; boylam 32,0–33,5); enlem ve boylam yer değiştirirse 400 döner. POST 201 ve öğeyi, PUT 204 döndürür. Aynı kampüste aynı ad varsa 409.
+
+### DELETE /api/campus-locations/{id}
+
+204 döner; kayıt yoksa 404. Konumu kullanan etkinlik varsa 409 döner ve konum silinmez.

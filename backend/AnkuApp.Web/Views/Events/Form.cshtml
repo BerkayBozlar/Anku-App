@@ -16,7 +16,6 @@
             <div class="card-body p-4">
                 <form asp-action="@action" asp-route-id="@Model.Id" method="post" novalidate>
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
-                    <input type="hidden" asp-for="CampusLocationId" />
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
 
                     <div class="row g-3">
@@ -44,6 +43,22 @@
                             <label asp-for="Description" class="form-label"></label>
                             <textarea asp-for="Description" class="form-control" rows="4" maxlength="2000"></textarea>
                             <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="CampusLocationId" class="form-label"></label>
+                            @if (Model.LocationOptions is null)
+                            {
+                                <input type="hidden" asp-for="CampusLocationId" />
+                                <div class="form-text">Konumlar yüklenemedi; kaydederseniz mevcut konum değişmez.</div>
+                            }
+                            else
+                            {
+                                <select asp-for="CampusLocationId" asp-items="Model.LocationOptions" class="form-select">
+                                    <option value="">Konum belirtilmedi</option>
+                                </select>
+                            }
+                            <span asp-validation-for="CampusLocationId" class="text-danger small"></span>
                         </div>
 
                         <div class="col-12 col-md-6">

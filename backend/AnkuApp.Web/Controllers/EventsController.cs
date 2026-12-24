@@ -11,7 +11,7 @@ namespace AnkuApp.Web.Controllers;
 /// etkinliklerini görür; sahiplik kontrolünü ayrıca API yapar (403).
 /// İşlem sayfaları <c>returnUrl</c> ile gelinen listeye (sekme, arama, kulüp, sayfa) döner.
 /// </summary>
-public class EventsController(EventsApiClient eventsApi, ClubsApiClient clubsApi) : PortalController
+public class EventsController(EventsApiClient eventsApi, ClubsApiClient clubsApi, CampusLocationsApiClient locationsApi) : PortalController
 {
     private const int PageSize = 20;
 
@@ -200,7 +200,7 @@ public class EventsController(EventsApiClient eventsApi, ClubsApiClient clubsApi
     private Task<ApiResult<List<ClubDto>>> LoadClubsAsync(CancellationToken ct) =>
         clubsApi.ListAsync(mine: !IsAdmin, ct);
 
-    /// <summary>Formu kulüp seçenekleriyle birlikte gösterir.</summary>
+    /// <summary>Formu kulüp ve konum seçenekleriyle birlikte gösterir.</summary>
     private async Task<IActionResult> FormViewAsync(EventFormViewModel model, string? returnUrl, CancellationToken ct)
     {
         var clubs = await LoadClubsAsync(ct);
@@ -227,6 +227,16 @@ public class EventsController(EventsApiClient eventsApi, ClubsApiClient clubsApi
 
         model.ClubOptions = options
             .Select(c => new SelectListItem(c.Name, c.Id.ToString()))
+            .ToList();
+
+        // Konum isteğe bağlıdır; liste alınamazsa etkinlik yine kaydedilebilir
+        var locations = await locationsApi.ListAsync(ct);
+        if (locations.Status == ApiStatus.Unauthorized)
+        {
+            return await ApiFailureAsync(locations);
+        }
+        model.LocationOptions = locations.Value?.Items
+            .Select(l => new SelectListItem(l.Name, l.Id.ToString()))
             .ToList();
 
         SetReturnUrl(returnUrl);
