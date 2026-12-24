@@ -74,12 +74,17 @@ kimlik doğrulama tasarımında netleştirilecektir.
 Kampüsteki binalar ve önemli noktalar.
 
 - Id (PK)
-- CampusName
+- Campus
 - Name
 - Type
+- Description
 - Latitude
 - Longitude
+- WheelchairAccess (Yes, Limited, No, Unknown)
 - AccessibilityInfo
+- SourceUrl
+
+7. haftada `Description`, `WheelchairAccess`, `SourceUrl` ve uzunluk sınırları eklendi; `Campus` + `Name` üzerinde benzersiz indeks vardır. Tandoğan konumları aynı migration ile gelir.
 
 İlişki:
 Bir konum birden fazla etkinlikle ilişkilendirilebilir.

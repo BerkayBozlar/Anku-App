@@ -32,7 +32,7 @@ public class EventFormViewModel : IValidatableObject
     [Display(Name = "Kulüp")]
     public int? ClubId { get; set; }
 
-    /// <summary>Konum seçimi kampüs konumları API'si gelince eklenecek; şimdilik mevcut değer korunur.</summary>
+    [Display(Name = "Konum")]
     public int? CampusLocationId { get; set; }
 
     [Required(ErrorMessage = "Başlık zorunludur.")]
@@ -59,6 +59,9 @@ public class EventFormViewModel : IValidatableObject
     public string Status { get; set; } = EventStatuses.Published;
 
     public List<SelectListItem> ClubOptions { get; set; } = [];
+
+    /// <summary>null: konumlar yüklenemedi; form mevcut konumu değiştirmeden korur.</summary>
+    public List<SelectListItem>? LocationOptions { get; set; }
 
     public bool IsNew => Id is null;
 

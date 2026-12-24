@@ -66,6 +66,18 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(s => s.LastError).HasMaxLength(1000);
         });
 
+        builder.Entity<CampusLocation>(entity =>
+        {
+            entity.Property(c => c.Name).HasMaxLength(150).IsRequired();
+            entity.Property(c => c.Campus).HasMaxLength(50).IsRequired();
+            entity.Property(c => c.Type).HasMaxLength(30);
+            entity.Property(c => c.Description).HasMaxLength(500);
+            entity.Property(c => c.WheelchairAccess).HasMaxLength(10).HasDefaultValue("Unknown").IsRequired();
+            entity.Property(c => c.AccessibilityInfo).HasMaxLength(500);
+            entity.Property(c => c.SourceUrl).HasMaxLength(500);
+            entity.HasIndex(c => new { c.Campus, c.Name }).IsUnique();
+        });
+
         builder.Entity<Event>(entity =>
         {
             entity.Property(e => e.Title)
