@@ -6,6 +6,7 @@ import '../../features/admin/admin_screen.dart';
 import '../../features/announcements/announcement_detail_screen.dart';
 import '../../features/announcements/announcements_screen.dart';
 import '../../features/calendar/academic_calendar_screen.dart';
+import '../../features/grades/grade_calculator_screen.dart';
 import '../../features/meals/meal_menu_screen.dart';
 import '../../features/reminders/reminders_screen.dart';
 import '../../features/schedule/schedule_screen.dart';
@@ -158,6 +159,10 @@ final _tabs = <_Tab>[
       GoRoute(
         path: 'schedule',
         builder: (context, state) => const ScheduleScreen(),
+      ),
+      GoRoute(
+        path: 'grades',
+        builder: (context, state) => const GradeCalculatorScreen(),
       ),
       GoRoute(
         path: 'calendar',
