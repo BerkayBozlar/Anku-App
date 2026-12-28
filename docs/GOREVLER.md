@@ -105,8 +105,8 @@ Berkay'ın iki plan belgesindeki aynı görev, `feature/week6-academic-calendar`
 
 ## Hafta 8 — Kulüp takibi, katılım, güvenlik, bildirim
 
-- [ ] **B** Katılım API'si: başvuru, kontenjan, başvuru durumu, belge yükleme
-- [ ] **B** Güvenlik kontrolü: rol/sahiplik kontrolleri, gizli bilgilerin (bağlantı dizesi, JWT anahtarı) depoda olmaması
+- [x] **B** Katılım API'si: başvuru, kontenjan, başvuru durumu, belge yükleme; portalda başvuru onaylama sayfası ([8. hafta rehberi](hafta8-backend.md))
+- [x] **B** Güvenlik kontrolü: rol/sahiplik kontrolleri, gizli bilgilerin (bağlantı dizesi, JWT anahtarı) depoda olmaması
 - [ ] **Y** Flutter kulüp takip akışı, etkinliğe başvuru ve durum ekranları
 - [ ] **Y** Önce uygulama içi bildirim; kararlıysa takip edilen kulüpler ve yeni duyurular için FCM
 - [ ] **B+Y** Entegrasyon testi

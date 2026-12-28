@@ -8,6 +8,7 @@ using System.Security.Claims;
 using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authorization;
 using AnkuApp.Api.Content;
+using AnkuApp.Api.Participation;
 
 // Ayrı komut, demo verisini sunucuyu başlatmadan hazırlar.
 var seedDemo = args.Contains("--seed-demo", StringComparer.Ordinal);
@@ -21,7 +22,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddIdentityCore<ApplicationUser>()
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>();
 
@@ -68,6 +73,7 @@ builder.Services.AddHttpClient<OfficialContentClient>(client =>
     client.DefaultRequestHeaders.UserAgent.ParseAdd("AnkuApp/1.0 (+https://github.com/BerkayBozlar/Anku-App)");
 }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 builder.Services.AddHostedService<ContentRefreshWorker>();
+builder.Services.AddSingleton<ParticipationDocumentStore>();
 
 
 // Add services to the container.

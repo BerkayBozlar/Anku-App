@@ -24,6 +24,9 @@ public record ApiResult(
     public static ApiResult Ok() => new(ApiStatus.Success);
 }
 
+/// <summary>API'den indirilen dosya.</summary>
+public record ApiFile(byte[] Content, string ContentType, string FileName);
+
 public record ApiResult<T>(
     ApiStatus Status,
     T? Value = default,

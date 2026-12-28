@@ -13,9 +13,26 @@ public record EventDto(
     string? Description,
     DateTimeOffset EventDate,
     int? Capacity,
-    string Status);
+    string Status,
+    int Occupied = 0);
 
 public record EventPage(List<EventDto> Items, int Page, int PageSize, int TotalCount)
+{
+    public int TotalPages => PageSize <= 0 ? 1 : Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
+}
+
+/// <summary>Etkinliğe yapılan başvuru.</summary>
+public record ParticipantDto(
+    int Id,
+    string FullName,
+    string? Email,
+    string Status,
+    string? Note,
+    string? DocumentName,
+    DateTimeOffset AppliedAt,
+    DateTimeOffset? DecidedAt);
+
+public record ParticipantPage(List<ParticipantDto> Items, int Page, int PageSize, int TotalCount, int Capacity, int Occupied)
 {
     public int TotalPages => PageSize <= 0 ? 1 : Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
 }
@@ -87,6 +104,16 @@ public class EventsApiClient(HttpClient http, ILogger<EventsApiClient> logger) :
 
     public Task<ApiResult> DeleteAsync(int id, CancellationToken ct = default) =>
         DeleteAsync($"api/events/{id}", ct);
+
+    public Task<ApiResult<ParticipantPage>> ListParticipantsAsync(int id, string? status, int page, int pageSize, CancellationToken ct = default) =>
+        GetAsync<ParticipantPage>($"api/events/{id}/participants?page={page}&pageSize={pageSize}" +
+            (status is null ? "" : $"&status={Uri.EscapeDataString(status)}"), ct);
+
+    public Task<ApiResult> DecideParticipantAsync(int id, int participantId, string status, CancellationToken ct = default) =>
+        PutAsync($"api/events/{id}/participants/{participantId}", new { status }, ct);
+
+    public Task<ApiResult<ApiFile>> GetParticipantDocumentAsync(int id, int participantId, CancellationToken ct = default) =>
+        GetFileAsync($"api/events/{id}/participants/{participantId}/document", ct);
 
     // 2026-11-05T09:30:00Z
     private static string Utc(DateTimeOffset value) =>

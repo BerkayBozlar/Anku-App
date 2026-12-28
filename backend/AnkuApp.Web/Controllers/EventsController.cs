@@ -193,6 +193,82 @@ public class EventsController(EventsApiClient eventsApi, ClubsApiClient clubsApi
         return BackToList();
     }
 
+    /// <summary>Etkinliğe gelen başvurular; onay ve ret buradan verilir.</summary>
+    [HttpGet]
+    public async Task<IActionResult> Participants(int id, string? status = null, int pageNumber = 1, CancellationToken ct = default)
+    {
+        var item = await eventsApi.GetAsync(id, ct);
+        if (!item.IsSuccess)
+        {
+            return await ApiFailureAsync(item, "Etkinlik bulunamadı.");
+        }
+
+        status = ParticipationStatuses.All.Contains(status) ? status : null;
+        pageNumber = Math.Max(1, pageNumber);
+        var participants = await eventsApi.ListParticipantsAsync(id, status, pageNumber, PageSize, ct);
+        if (participants.Status is ApiStatus.Unauthorized or ApiStatus.Forbidden or ApiStatus.NotFound)
+        {
+            return await ApiFailureAsync(participants, "Etkinlik bulunamadı.");
+        }
+
+        // Son sayfadaki son başvuru başka duruma geçtiyse son dolu sayfa gösterilir
+        if (participants.Value is { Items.Count: 0, TotalCount: > 0 } page && pageNumber > page.TotalPages)
+        {
+            return RedirectToAction(nameof(Participants), new { id, status, pageNumber = page.TotalPages });
+        }
+
+        return View(new ParticipantListViewModel
+        {
+            Event = item.Value!,
+            Page = participants.Value,
+            Status = status,
+            CanDecide = item.Value!.Status == EventStatuses.Published && !IsPast(item.Value),
+            LoadError = participants.IsSuccess ? null : participants.Message ?? "Başvurular yüklenemedi."
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DecideParticipant(int id, int participantId, string decision, string? status, int pageNumber, CancellationToken ct)
+    {
+        var result = await eventsApi.DecideParticipantAsync(id, participantId, decision, ct);
+        if (result.Status is ApiStatus.Unauthorized or ApiStatus.Forbidden)
+        {
+            return await ApiFailureAsync(result);
+        }
+
+        if (result.IsSuccess)
+        {
+            SetStatusMessage(decision == ParticipationStatuses.Approved ? "Başvuru onaylandı." : "Başvuru reddedildi.");
+        }
+        else
+        {
+            SetErrorMessage(result.Message ?? "Karar kaydedilemedi.");
+        }
+
+        return RedirectToAction(nameof(Participants), new { id, status, pageNumber = pageNumber > 1 ? pageNumber : (int?)null });
+    }
+
+    /// <summary>Belgeyi API'den kullanıcının yetkisiyle indirir.</summary>
+    [HttpGet]
+    public async Task<IActionResult> ParticipantDocument(int id, int participantId, CancellationToken ct)
+    {
+        var result = await eventsApi.GetParticipantDocumentAsync(id, participantId, ct);
+        if (result.Status is ApiStatus.Unauthorized or ApiStatus.Forbidden)
+        {
+            return await ApiFailureAsync(result);
+        }
+        if (!result.IsSuccess)
+        {
+            SetErrorMessage(result.Message ?? "Belge indirilemedi.");
+            return RedirectToAction(nameof(Participants), new { id });
+        }
+
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers.CacheControl = "no-store";
+        return File(result.Value!.Content, result.Value.ContentType, result.Value.FileName);
+    }
+
     private bool IsAdmin => User.IsInRole(Roles.Yonetici);
 
     public static bool IsPast(EventDto e) => e.EventDate < DateTimeOffset.UtcNow;

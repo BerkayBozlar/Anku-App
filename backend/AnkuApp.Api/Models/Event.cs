@@ -26,4 +26,6 @@ public class Event
     public int Capacity { get; set; }
 
     public EventStatus Status { get; set; } = EventStatus.Draft;
+
+    public ICollection<EventParticipant> Participants { get; set; } = new List<EventParticipant>();
 }

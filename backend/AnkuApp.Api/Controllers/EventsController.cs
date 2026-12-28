@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using AnkuApp.Api.Contracts;
 using AnkuApp.Api.Models;
+using AnkuApp.Api.Participation;
 using System.Security.Claims;
 
 namespace AnkuApp.Api.Controllers;
@@ -16,9 +17,14 @@ public class EventsController : ControllerBase
 {
     private readonly AppDbContext _context;
 
-    public EventsController(AppDbContext context)
+    private readonly ParticipationDocumentStore _documents;
+
+    public EventsController(
+        AppDbContext context,
+        ParticipationDocumentStore documents)
     {
         _context = context;
+        _documents = documents;
     }
 
     // GET /api/events
@@ -114,6 +120,8 @@ public class EventsController : ControllerBase
                 e.Description,
                 e.EventDate,
                 e.Capacity,
+                Occupied = e.Participants.AsQueryable()
+                    .Count(ParticipationRules.HoldsSeat),
                 Status = e.Status.ToString()
             })
             .ToListAsync();
@@ -146,6 +154,8 @@ public class EventsController : ControllerBase
                 e.Description,
                 e.EventDate,
                 e.Capacity,
+                Occupied = e.Participants.AsQueryable()
+                    .Count(ParticipationRules.HoldsSeat),
                 Status = e.Status.ToString()
             })
             .FirstOrDefaultAsync();
@@ -161,14 +171,24 @@ public class EventsController : ControllerBase
         return Ok(eventItem);
     }
 
-    // Öğrenci akışında henüz yayımlanmamış taslaklar listelenmez ve
-    // kimliği bilinse de ayrıntıları açılmaz. Yönetim akışı değişmez.
+    // Taslakları yalnız yönetici ve etkinliğin kulüp yetkilisi görür;
+    // diğerlerine listelenmez, kimliği bilinse de ayrıntısı açılmaz.
     private IQueryable<AnkuApp.Api.Models.Event> ReadableEvents()
     {
         var query = _context.Events.AsNoTracking();
-        return User.IsInRole("Yönetici") || User.IsInRole("Kulüp Yetkilisi")
-            ? query
-            : query.Where(e => e.Status != EventStatus.Draft);
+        if (User.IsInRole("Yönetici"))
+        {
+            return query;
+        }
+
+        var managerId = User.IsInRole("Kulüp Yetkilisi")
+            ? User.FindFirstValue(ClaimTypes.NameIdentifier)
+            : null;
+
+        return managerId == null
+            ? query.Where(e => e.Status != EventStatus.Draft)
+            : query.Where(e => e.Status != EventStatus.Draft ||
+                e.Club.AuthorizedUserId == managerId);
     }
 
     [HttpPost]
@@ -285,10 +305,10 @@ public class EventsController : ControllerBase
         int id,
         [FromBody] EventUpsertRequest request)
     {
-        // Güncellenecek etkinliği bul.
-        var eventItem = await _context.Events
-            .Include(e => e.Club)
-            .FirstOrDefaultAsync(e => e.Id == id);
+        // Güncellenecek etkinliği bul; başvurularla çakışmaması için kilitle.
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync();
+        var eventItem = await _context.LockEventAsync(id);
 
         if (eventItem == null)
         {
@@ -297,6 +317,9 @@ public class EventsController : ControllerBase
                 message = "Etkinlik bulunamadı."
             });
         }
+
+        await _context.Entry(eventItem)
+            .Reference(e => e.Club).LoadAsync();
 
         // Kulüp yetkilisi sadece kendi kulübünün
         // etkinliğini güncelleyebilir.
@@ -374,6 +397,19 @@ public class EventsController : ControllerBase
             }
         }
 
+        // Kontenjan, yer tutan başvuruların altına düşürülemez.
+        var occupied = await _context.EventParticipants
+            .Where(p => p.EventId == id)
+            .CountAsync(ParticipationRules.HoldsSeat);
+
+        if (request.Capacity < occupied)
+        {
+            return Conflict(new
+            {
+                message = $"Kontenjan, bekleyen ve onaylanan {occupied} başvurudan az olamaz."
+            });
+        }
+
         // Bilgileri güncelle.
         eventItem.ClubId = request.ClubId;
         eventItem.CampusLocationId =
@@ -388,6 +424,7 @@ public class EventsController : ControllerBase
         eventItem.Status = status;
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return NoContent();
     }
@@ -396,10 +433,10 @@ public class EventsController : ControllerBase
     [Authorize(Roles = "Yönetici,Kulüp Yetkilisi")]
     public async Task<IActionResult> Delete(int id)
     {
-        // Silinecek etkinliği bul.
-        var eventItem = await _context.Events
-            .Include(e => e.Club)
-            .FirstOrDefaultAsync(e => e.Id == id);
+        // Silinecek etkinliği bul; başvurularla çakışmaması için kilitle.
+        await using var transaction = await _context.Database
+            .BeginTransactionAsync();
+        var eventItem = await _context.LockEventAsync(id);
 
         if (eventItem == null)
         {
@@ -408,6 +445,9 @@ public class EventsController : ControllerBase
                 message = "Etkinlik bulunamadı."
             });
         }
+
+        await _context.Entry(eventItem)
+            .Reference(e => e.Club).LoadAsync();
 
         // Kulüp yetkilisi yalnızca kendi kulübünün
         // etkinliğini silebilir.
@@ -421,10 +461,32 @@ public class EventsController : ControllerBase
             return Forbid();
         }
 
+        // Bekleyen veya onaylanan başvurusu olan etkinlik silinmez.
+        // Geri çekilen ve reddedilen başvurular etkinlikle birlikte silinir.
+        var participants = await _context.EventParticipants
+            .Where(p => p.EventId == id)
+            .ToListAsync();
+
+        if (participants.AsQueryable().Any(ParticipationRules.HoldsSeat))
+        {
+            return Conflict(new
+            {
+                message = "Bekleyen veya onaylanan başvurular olduğu için etkinlik silinemiyor."
+            });
+        }
+
+        _context.EventParticipants.RemoveRange(participants);
+
         // Etkinliği PostgreSQL'den sil.
         _context.Events.Remove(eventItem);
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        foreach (var participant in participants)
+        {
+            _documents.Delete(participant.DocumentPath);
+        }
 
         return NoContent();
     }

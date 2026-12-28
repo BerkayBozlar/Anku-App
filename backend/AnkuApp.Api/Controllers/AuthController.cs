@@ -80,15 +80,32 @@ public AuthController(
         var user = await _userManager.FindByEmailAsync(
             request.Email.Trim());
 
+        // Art arda hatalı denemede hesap kısa süre kilitlenir;
+        // kilitliyken doğru şifre de kabul edilmez.
+        if (user != null && await _userManager.IsLockedOutAsync(user))
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests, new
+            {
+                message = "Çok fazla hatalı deneme yapıldı. Birkaç dakika sonra yeniden deneyin."
+            });
+        }
+
         if (user == null ||
             !await _userManager.CheckPasswordAsync(
                 user, request.Password))
         {
+            if (user != null)
+            {
+                await _userManager.AccessFailedAsync(user);
+            }
+
             return Unauthorized(new
             {
                 message = "E-posta veya şifre hatalı."
             });
         }
+
+        await _userManager.ResetAccessFailedCountAsync(user);
 
         var roles = await _userManager.GetRolesAsync(user);
 

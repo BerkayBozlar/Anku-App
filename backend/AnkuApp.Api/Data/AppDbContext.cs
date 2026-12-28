@@ -16,6 +16,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Event> Events => Set<Event>();
 
+    public DbSet<EventParticipant> EventParticipants => Set<EventParticipant>();
+
     public DbSet<Announcement> Announcements => Set<Announcement>();
     public DbSet<MealMenu> MealMenus => Set<MealMenu>();
     public DbSet<ContentSyncState> ContentSyncStates => Set<ContentSyncState>();
@@ -23,6 +25,13 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<CampusLocation> CampusLocations
         => Set<CampusLocation>();
+
+    /// <summary>
+    /// Etkinlik satırını işlem bitene kadar kilitler; aynı etkinliğin başvuruları,
+    /// kontenjan değişikliği ve silinmesi sıraya girer. Açık bir transaction gerekir.
+    /// </summary>
+    public async Task<Event?> LockEventAsync(int id, CancellationToken ct = default) =>
+        (await Events.FromSql($"""SELECT * FROM "Events" WHERE "Id" = {id} FOR UPDATE""").ToListAsync(ct)).SingleOrDefault();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -102,6 +111,20 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.SetNull);
 
             entity.HasIndex(e => e.EventDate);
+        });
+
+        builder.Entity<EventParticipant>(entity =>
+        {
+            entity.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
+            entity.Property(p => p.Note).HasMaxLength(500);
+            entity.Property(p => p.DocumentPath).HasMaxLength(100);
+            entity.Property(p => p.DocumentName).HasMaxLength(150);
+            // Bir öğrencinin aynı etkinliğe tek kaydı olur
+            entity.HasIndex(p => new { p.EventId, p.UserId }).IsUnique();
+            entity.HasOne(p => p.Event).WithMany(e => e.Participants)
+                .HasForeignKey(p => p.EventId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(p => p.User).WithMany()
+                .HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
