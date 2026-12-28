@@ -22,6 +22,9 @@ class _FakeClubsRepository implements ClubsRepository {
     Club(id: 1, name: 'Müzik Topluluğu'),
     Club(id: 2, name: 'Satranç Kulübü'),
   ];
+
+  @override
+  Future<void> setFollowing(int id, {required bool following}) async {}
 }
 
 class _FakeEventsRepository implements EventsRepository {

@@ -276,7 +276,8 @@ public class EventsController : ControllerBase
             Description = request.Description?.Trim(),
             EventDate = request.EventDate.UtcDateTime,
             Capacity = request.Capacity,
-            Status = status
+            Status = status,
+            StatusChangedAt = DateTime.UtcNow
         };
 
         _context.Events.Add(eventItem);
@@ -421,7 +422,11 @@ public class EventsController : ControllerBase
 
         eventItem.EventDate = request.EventDate.UtcDateTime;
         eventItem.Capacity = request.Capacity;
-        eventItem.Status = status;
+        if (eventItem.Status != status)
+        {
+            eventItem.Status = status;
+            eventItem.StatusChangedAt = DateTime.UtcNow;
+        }
 
         await _context.SaveChangesAsync();
         await transaction.CommitAsync();

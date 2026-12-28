@@ -14,6 +14,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<Club> Clubs => Set<Club>();
 
+    public DbSet<ClubFollower> ClubFollowers => Set<ClubFollower>();
+
     public DbSet<Event> Events => Set<Event>();
 
     public DbSet<EventParticipant> EventParticipants => Set<EventParticipant>();
@@ -111,6 +113,15 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.SetNull);
 
             entity.HasIndex(e => e.EventDate);
+        });
+
+        builder.Entity<ClubFollower>(entity =>
+        {
+            entity.HasKey(f => new { f.ClubId, f.UserId });
+            entity.HasOne(f => f.Club).WithMany(c => c.Followers)
+                .HasForeignKey(f => f.ClubId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(f => f.User).WithMany()
+                .HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Cascade);
         });
 
         builder.Entity<EventParticipant>(entity =>

@@ -18,6 +18,7 @@ public class ClubsController : ControllerBase
 {
     private const string AdminRole = "Yönetici";
     private const string ClubManagerRole = "Kulüp Yetkilisi";
+    private const string StudentRole = "Öğrenci";
 
     private static readonly CultureInfo TurkishCulture =
         CultureInfo.GetCultureInfo("tr-TR");
@@ -43,9 +44,10 @@ public class ClubsController : ControllerBase
             .Include(c => c.AuthorizedUser)
             .AsQueryable();
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
         if (mine)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             query = query.Where(c => c.AuthorizedUserId == userId);
         }
 
@@ -53,7 +55,19 @@ public class ClubsController : ControllerBase
             .OrderBy(c => c.Name)
             .ToListAsync();
 
-        return clubs.Select(ToResponse).ToList();
+        var followerCounts = await _db.ClubFollowers
+            .GroupBy(f => f.ClubId)
+            .Select(g => new { ClubId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.ClubId, g => g.Count);
+        var following = await _db.ClubFollowers
+            .Where(f => f.UserId == userId)
+            .Select(f => f.ClubId)
+            .ToHashSetAsync();
+
+        return clubs.Select(c => ToResponse(
+            c,
+            followerCounts.GetValueOrDefault(c.Id),
+            following.Contains(c.Id))).ToList();
     }
 
     [HttpGet("{id:int}")]
@@ -69,7 +83,47 @@ public class ClubsController : ControllerBase
             return NotFound();
         }
 
-        return ToResponse(club);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var followers = _db.ClubFollowers.Where(f => f.ClubId == id);
+
+        return ToResponse(
+            club,
+            await followers.CountAsync(),
+            await followers.AnyAsync(f => f.UserId == userId));
+    }
+
+    // Tekrarlanan istek ilk takip tarihini değiştirmez.
+    [Authorize(Roles = StudentRole)]
+    [HttpPut("{id:int}/follow")]
+    public async Task<IActionResult> Follow(int id)
+    {
+        if (!await _db.Clubs.AnyAsync(c => c.Id == id))
+        {
+            return NotFound();
+        }
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        await _db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "ClubFollowers" ("ClubId", "UserId", "FollowedAt")
+            VALUES ({id}, {userId}, {DateTime.UtcNow})
+            ON CONFLICT DO NOTHING
+            """);
+
+        return NoContent();
+    }
+
+    [Authorize(Roles = StudentRole)]
+    [HttpDelete("{id:int}/follow")]
+    public async Task<IActionResult> Unfollow(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        await _db.ClubFollowers
+            .Where(f => f.ClubId == id && f.UserId == userId)
+            .ExecuteDeleteAsync();
+
+        return NoContent();
     }
 
     [Authorize(Roles = AdminRole)]
@@ -244,13 +298,16 @@ public class ClubsController : ControllerBase
     }
 
     // Yetkilinin e-postası yalnızca yöneticiye gösterilir
-    private ClubResponse ToResponse(Club club) => new(
+    private ClubResponse ToResponse(
+        Club club, int followerCount = 0, bool isFollowing = false) => new(
         club.Id,
         club.Name,
         club.Description,
         club.SocialMediaUrl,
         club.AuthorizedUser?.FullName,
-        User.IsInRole(AdminRole) ? club.AuthorizedUser?.Email : null);
+        User.IsInRole(AdminRole) ? club.AuthorizedUser?.Email : null,
+        followerCount,
+        isFollowing);
 
     private static string? NullIfEmpty(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -267,7 +324,9 @@ public record ClubResponse(
     string? Description,
     string? SocialMediaUrl,
     string? AuthorizedUserName,
-    string? AuthorizedUserEmail);
+    string? AuthorizedUserEmail,
+    int FollowerCount,
+    bool IsFollowing);
 
 public class ClubRequest
 {

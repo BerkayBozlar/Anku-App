@@ -6,6 +6,8 @@ class Club {
     this.description,
     this.socialMediaUrl,
     this.authorizedUserName,
+    this.followerCount = 0,
+    this.isFollowing = false,
   });
 
   factory Club.fromJson(Map<String, dynamic> json) {
@@ -15,6 +17,8 @@ class Club {
       description: json['description'] as String?,
       socialMediaUrl: json['socialMediaUrl'] as String?,
       authorizedUserName: json['authorizedUserName'] as String?,
+      followerCount: json['followerCount'] as int? ?? 0,
+      isFollowing: json['isFollowing'] as bool? ?? false,
     );
   }
 
@@ -23,4 +27,8 @@ class Club {
   final String? description;
   final String? socialMediaUrl;
   final String? authorizedUserName;
+  final int followerCount;
+
+  /// Giriş yapan öğrenci bu kulübü takip ediyor mu.
+  final bool isFollowing;
 }

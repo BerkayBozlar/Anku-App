@@ -62,6 +62,15 @@ Bir etkinliğe birden fazla başvuru yapılabilir.
 
 8. haftada uygulandı: `EventId` + `UserId` benzersizdir, bir öğrencinin aynı etkinliğe tek kaydı olur. Başvurusu olan etkinliğin silinmesi veritabanında da engellenir (Restrict).
 
+### ClubFollowers (8. hafta)
+Öğrencilerin takip ettiği kulüpler.
+
+- ClubId (PK, FK)
+- UserId (PK, FK)
+- FollowedAt
+
+Bildirimler için ayrıca `Events.StatusChangedAt` (son yayımlanma veya iptal anı) ve kullanıcıda `NotificationsSeenAt` tutulur. Ayrı bir bildirim tablosu yoktur.
+
 ## 5. Announcements
 Üniversite duyuruları.
 
@@ -100,7 +109,7 @@ ihtiyaca göre genişletilebilir.
 ASP.NET Core Identity kendi kullanıcı ve rol
 tablolarını oluşturabilir.
 
-Identity, Clubs, Events, CampusLocations ve EventParticipants uygulandı.
+Identity, Clubs, ClubFollowers, Events, CampusLocations ve EventParticipants uygulandı.
 
 ## 7. MealMenus (5. haftada uygulandı)
 

@@ -22,6 +22,8 @@ import '../../features/discover/club_detail_screen.dart';
 import '../../features/discover/event_detail_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/map/campus_map_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
+import '../../features/participation/my_applications_screen.dart';
 import '../../features/profile/profile_screen.dart';
 
 /// Hatırlatıcı bildirimine dokununca açılan sayfa.
@@ -153,6 +155,10 @@ final _tabs = <_Tab>[
         ],
       ),
       GoRoute(
+        path: 'notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
         path: 'meals',
         builder: (context, state) => const MealMenuScreen(),
       ),
@@ -183,6 +189,10 @@ final _tabs = <_Tab>[
     selectedIcon: Icons.explore,
     label: 'Keşfet',
     routes: [
+      GoRoute(
+        path: 'applications',
+        builder: (context, state) => const MyApplicationsScreen(),
+      ),
       GoRoute(
         path: 'clubs/:id',
         redirect: (context, state) =>

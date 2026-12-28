@@ -44,7 +44,9 @@ public AuthController(
         {
             UserName = email,
             Email = email,
-            FullName = request.FullName.Trim()
+            FullName = request.FullName.Trim(),
+            // Kayıttan önceki duyurular yeni bildirim sayılmasın
+            NotificationsSeenAt = DateTime.UtcNow
         };
 
         var result = await _userManager.CreateAsync(

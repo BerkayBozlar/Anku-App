@@ -598,3 +598,37 @@ Başvuru yoksa `application` null olur. `GET /api/participations` ve `POST` ayn�
 - 403: Rol uygun değil veya etkinlik başka kulübün.
 - 404: Etkinlik (öğrenci için taslak dahil), başvuru veya belge yok.
 - 409: Kontenjan dolu, zaten başvurulmuş, başvuru reddedilmiş, etkinlik iptal edilmiş ya da tarihi geçmiş, belge karardan sonra değiştirilmek istenmiş. Neden `message` alanındadır.
+
+### Kulüp takibi
+
+`GET /api/clubs` ve `GET /api/clubs/{id}` yanıtlarına `followerCount` ve `isFollowing` (giriş yapan kullanıcı için) eklendi.
+
+- `PUT /api/clubs/{id}/follow`: takip eder. 204; kulüp yoksa 404.
+- `DELETE /api/clubs/{id}/follow`: takibi bırakır. 204.
+
+İkisi de yalnız Öğrenci rolüne açıktır ve tekrarlanabilir; yinelenen istek takip tarihini değiştirmez.
+
+### Bildirimler
+
+`GET /api/notifications` her role açıktır; son 30 günün en yeni 50 bildirimini döner:
+
+```json
+{
+  "items": [
+    {
+      "type": "NewEvent",
+      "title": "Flutter Atölyesi",
+      "source": "Teknoloji Topluluğu",
+      "date": "2026-12-28T20:15:00Z",
+      "eventId": 45,
+      "announcementId": null,
+      "isNew": true
+    }
+  ],
+  "unreadCount": 1
+}
+```
+
+`type`: `NewEvent` (takip edilen kulüp), `ApplicationApproved`, `ApplicationRejected`, `EventCancelled` (bekleyen veya onaylanan başvuru varsa) ya da `Announcement`. İstemci tanımadığı türü atlamalıdır.
+
+`PUT /api/notifications/seen`, gövde `{ "until": "<gösterilen en yeni bildirimin date değeri>" }`: o ana kadarki bildirimleri okunmuş sayar, 204 döner. Daha eski bir değer gönderilirse kayıt değişmez.

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
+import '../auth/session_controller.dart';
 import '../clubs/clubs_repository.dart';
+import '../clubs/follow_button.dart';
 import 'discovery_states.dart';
 import 'event_feed_view.dart';
 
@@ -65,6 +67,12 @@ class ClubDetailScreen extends ConsumerWidget {
                     if (value.authorizedUserName?.isNotEmpty == true) ...[
                       const SizedBox(height: 12),
                       Text('Kulüp yetkilisi: ${value.authorizedUserName}'),
+                    ],
+                    const SizedBox(height: 12),
+                    Text('${value.followerCount} takipçi'),
+                    if (ref.watch(isStudentProvider)) ...[
+                      const SizedBox(height: 12),
+                      FollowButton(club: value),
                     ],
                   ],
                 ),

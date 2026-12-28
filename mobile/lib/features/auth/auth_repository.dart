@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import 'auth_models.dart';
 
 class AuthException implements Exception {
@@ -62,6 +63,10 @@ class AuthRepository {
     final status = e.response?.statusCode;
     if (status == 401 && unauthorized != null) return unauthorized;
     if (status == 409 && conflict != null) return conflict;
+    if (status == 429) {
+      return apiMessage(e.response?.data) ??
+          'Çok fazla deneme yapıldı. Birkaç dakika sonra yeniden deneyin.';
+    }
     if (status == 400) {
       return _badRequestMessage(e.response?.data) ??
           'Gönderilen bilgiler geçerli değil.';

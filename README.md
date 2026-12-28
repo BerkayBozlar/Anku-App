@@ -11,6 +11,7 @@ Ankara University Campus Management Web Portal and Flutter Mobile Application
 - [6. hafta akademik takvim API'si ve mobil entegrasyon rehberi](docs/hafta6-backend.md)
 - [7. hafta kampüs konumları API'si ve test rehberi](docs/hafta7-backend.md)
 - [8. hafta etkinlik başvuruları ve güvenlik rehberi](docs/hafta8-backend.md)
+- [8. hafta kulüp takibi, mobil başvuru ve bildirimler](docs/hafta8-mobil.md)
 
 ## Haftalık Proje Videoları
 [Haftalık Proje Videoları – Google Drive](https://drive.google.com/drive/folders/1nl9wWlVjwhCP9dYb0tzGQ9k32NIIHGIA?usp=sharing)

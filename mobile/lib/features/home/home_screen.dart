@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/anku_logo.dart';
 import '../auth/session_controller.dart';
 import '../health/api_health_card.dart';
+import '../notifications/notification_bell.dart';
 
 class _Module {
   const _Module(this.title, this.icon, {required this.route});
@@ -38,8 +39,13 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Row(
           mainAxisSize: MainAxisSize.min,
-          children: [AnkuLogo(size: 28), SizedBox(width: 8), Text('AnküApp')],
+          children: [
+            AnkuLogo(size: 28),
+            SizedBox(width: 8),
+            Flexible(child: Text('AnküApp', overflow: TextOverflow.ellipsis)),
+          ],
         ),
+        actions: const [NotificationBell()],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {

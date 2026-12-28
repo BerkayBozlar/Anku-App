@@ -49,7 +49,8 @@ Ana sayfadaki **Kulüpler ve Etkinlikler** kartı veya **Keşfet** sekmesi (`/di
 - Etkinliklerde Yaklaşan/Geçmiş ayrımı, başlığa göre arama, aşağı çekerek yenileme ve 20'şer sayfalama bulunur. Yalnızca yayındaki kayıtlar `status=Published` filtresiyle istenir; taslaklar öğrenciye API tarafından da gösterilmez.
 - Etkinlik ayrıntısında açıklama, kulüp, cihazın yerel saatinde tarih, konum ve kontenjan gösterilir. Kulüp adına dokunarak o kulübün bilgileri ve etkinlikleri açılır.
 - Kulüpler sekmesinde Türkçe büyük/küçük harf uyumlu ad araması vardır. Kulüp ayrıntısı yalnızca ilgili kulübün etkinliklerini listeler.
-- Bağlantı hatası, boş liste, kaldırılmış kayıt ve sonradan iptal edilmiş etkinlik için ayrı durumlar bulunur. Bu akışta yönetim veya başvuru düğmeleri yoktur; takip/katılım 8. hafta kapsamındadır.
+- Bağlantı hatası, boş liste, kaldırılmış kayıt ve sonradan iptal edilmiş etkinlik için ayrı durumlar bulunur. Bu akışta yönetim düğmeleri yoktur.
+- Öğrenci kulüp takip eder, etkinliğe başvurur ve bildirimleri ana sayfadaki zilden açar: [8. hafta mobil notları](../docs/hafta8-mobil.md).
 - Kulüp ayrıntısındaki yenile düğmesi kulüp bilgisini, listeyi aşağı çekme hareketi etkinlikleri yeniler.
 
 İlk gösterim adımları ve ortak API entegrasyon kontrolü: [4. hafta demo rehberi](../docs/demo-hafta4.md).
@@ -60,7 +61,7 @@ Ana sayfadaki **Duyurular** (`/announcements`) ve **Yemekhane** (`/meals`) kartl
 
 - Duyurular en yeni yayın tarihi önce, 20'şer sayfalı gelir; başlıkta arama, aşağı çekerek yenileme, "Daha fazla göster". Ayrıntıda özet, yayın tarihi ve kaynak bulunur; **Kaynakta aç** tam metni tarayıcıda açar (`url_launcher`).
 - Yemekhane bugünden başlayan 7 günün ortak öğle menüsünü (`GET /api/meal-menus?from&to`) gösterir. Önceki/sonraki 7 güne geçilir, bugün vurgulanır; menüsü olmayan günler (hafta sonu, tatil) ayrıca belirtilir. Kalori, kaynak adı, son güncelleme ve resmî kaynak bağlantısı listenin altındadır.
-- Bağlantı hatası (API mesajı + tekrar dene), boş liste ve kaldırılmış duyuru için Türkçe durumlar vardır. Yeni içerik bildirimi 8. hafta kapsamındadır.
+- Bağlantı hatası (API mesajı + tekrar dene), boş liste ve kaldırılmış duyuru için Türkçe durumlar vardır. Yeni duyurular ana sayfadaki zilde bildirilir.
 
 ## Ders ve sınav programı
 
@@ -109,6 +110,8 @@ lib/
     home/                ana sayfa, modül kartları
     events/              etkinlik modelleri, API istemcisi, yönetim ekranları
     clubs/               kulüp modelleri, liste ve ayrıntı istemcisi
+    participation/       etkinlik başvurusu, belge seçimi, Başvurularım
+    notifications/       uygulama içi bildirimler
     discover/            öğrenci kulüp/etkinlik listeleri ve ayrıntıları
     announcements/       duyuru listesi ve ayrıntısı
     meals/               yemekhane haftalık menüsü
