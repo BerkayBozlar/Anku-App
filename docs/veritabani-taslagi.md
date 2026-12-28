@@ -49,15 +49,18 @@ Etkinlik başvuruları ve katılımcılar.
 
 - Id (PK)
 - EventId (FK)
-- ParticipantInfo
-- ApplicationStatus
+- UserId (FK)
+- Status (Pending, Approved, Rejected, Cancelled)
+- Note (opsiyonel)
+- AppliedAt
+- DecidedAt (opsiyonel)
 - DocumentPath (opsiyonel)
+- DocumentName (opsiyonel)
 
 İlişki:
 Bir etkinliğe birden fazla başvuru yapılabilir.
 
-Katılımcının kullanıcı hesabıyla ilişkisi
-kimlik doğrulama tasarımında netleştirilecektir.
+8. haftada uygulandı: `EventId` + `UserId` benzersizdir, bir öğrencinin aynı etkinliğe tek kaydı olur. Başvurusu olan etkinliğin silinmesi veritabanında da engellenir (Restrict).
 
 ## 5. Announcements
 Üniversite duyuruları.
@@ -97,7 +100,7 @@ ihtiyaca göre genişletilebilir.
 ASP.NET Core Identity kendi kullanıcı ve rol
 tablolarını oluşturabilir.
 
-Identity, Clubs, Events ve CampusLocations uygulandı. EventParticipants 8. haftanın kapsamındadır; henüz tablo olarak eklenmedi.
+Identity, Clubs, Events, CampusLocations ve EventParticipants uygulandı.
 
 ## 7. MealMenus (5. haftada uygulandı)
 

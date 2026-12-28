@@ -51,6 +51,25 @@ public abstract class ApiClientBase(HttpClient http, ILogger logger)
         return failure ?? ApiResult.Ok();
     }
 
+    protected async Task<ApiResult<ApiFile>> GetFileAsync(string url, CancellationToken ct)
+    {
+        var (response, failure) = await SendAsync(() => http.GetAsync(url, ct), ct);
+        if (failure is not null)
+        {
+            return ApiResult<ApiFile>.From(failure);
+        }
+
+        using (response)
+        {
+            var headers = response!.Content.Headers;
+            var name = headers.ContentDisposition?.FileNameStar ?? headers.ContentDisposition?.FileName?.Trim('"');
+            return ApiResult<ApiFile>.Ok(new ApiFile(
+                await response.Content.ReadAsByteArrayAsync(ct),
+                headers.ContentType?.MediaType ?? "application/octet-stream",
+                string.IsNullOrEmpty(name) ? "belge" : name));
+        }
+    }
+
     /// <summary>Başarılı yanıtı döndürür; aksi halde yanıtı kapatıp hatayı döndürür.</summary>
     private async Task<(HttpResponseMessage? Response, ApiResult? Failure)> SendAsync(
         Func<Task<HttpResponseMessage>> send, CancellationToken ct)

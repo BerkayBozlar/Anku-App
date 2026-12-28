@@ -270,7 +270,7 @@ Başarılı yanıt: 204 No Content.
 Hatalar:
 - 403 Forbidden: Kullanıcının silme yetkisi yok.
 - 404 Not Found: Etkinlik bulunamadı.
-Not: Katılım tablosu ve ilişkili başvuru nedeniyle 409 davranışı 8. haftanın kapsamındadır; mevcut etkinlik silme işleminde henüz bu kontrol yoktur.
+- 409 Conflict: Etkinliğin bekleyen veya onaylanan başvurusu var.
 Uygulama ve entegrasyon sırası
 1. 2. hafta — yapıldı: PostgreSQL/Identity, roller, register, login, me, JWT doğrulama ve temel yetki testleri.
 2. 2–4. hafta — uygulandı: Flutter/MVC oturumları ve rol bazlı akışlar. Her geliştirici kendi veritabanı ve User Secrets ayarlarını yapmalıdır.
@@ -532,3 +532,69 @@ Tek öğeyi yukarıdaki biçimde, kayıt yoksa 404 ve `{ "message": "..." }` dö
 ### DELETE /api/campus-locations/{id}
 
 204 döner; kayıt yoksa 404. Konumu kullanan etkinlik varsa 409 döner ve konum silinmez.
+
+## 8. hafta — Etkinlik başvuruları (uygulandı)
+
+Tüm çağrılar JWT ister. [Kurallar, belge saklama ve test rehberi](hafta8-backend.md).
+
+Var olan uç noktalardaki değişiklikler:
+
+- `GET /api/events` ve `GET /api/events/{id}` yanıtlarına `occupied` (bekleyen ve onaylanan başvuru sayısı) eklendi.
+- Kulüp yetkilisi yalnız kendi kulübünün taslaklarını görür; başka kulübün taslağı 404 döner.
+- `PUT /api/events/{id}`: kontenjan `occupied` değerinin altına düşürülürse 409.
+- `POST /api/auth/login`: 5 hatalı denemeden sonra hesap 5 dakika kilitlenir ve 429 ile `{ "message": "..." }` döner.
+
+### Öğrenci
+
+| Uç nokta | İşlev | Başarılı |
+|---|---|---|
+| `GET /api/participations` | Kendi başvuruları, en yeni önce: `items`, `totalCount`, `message` | 200 |
+| `GET /api/events/{id}/participation` | Kontenjan ve kendi başvurusu | 200 |
+| `POST /api/events/{id}/participation` | Başvurur; gövde `{ "note": "..." }`, not isteğe bağlı, en fazla 500 karakter | 201 |
+| `DELETE /api/events/{id}/participation` | Bekleyen veya onaylanan başvuruyu geri çeker, belgesini siler | 204 |
+| `PUT /api/events/{id}/participation/document` | Belge ekler veya değiştirir; `multipart/form-data`, alan adı `file` | 204 |
+| `GET /api/events/{id}/participation/document` | Kendi belgesini indirir | 200 |
+| `DELETE /api/events/{id}/participation/document` | Belgeyi kaldırır | 204 |
+
+`GET /api/events/{id}/participation` örneği:
+
+```json
+{
+  "capacity": 40,
+  "occupied": 1,
+  "remaining": 39,
+  "canApply": false,
+  "message": "Bu etkinliğe zaten başvurdunuz.",
+  "application": {
+    "id": 7,
+    "eventId": 45,
+    "eventTitle": "Flutter Atölyesi",
+    "clubId": 12,
+    "clubName": "Teknoloji Topluluğu",
+    "eventDate": "2027-01-11T15:00:00Z",
+    "eventStatus": "Published",
+    "status": "Pending",
+    "note": "Katılmak istiyorum.",
+    "documentName": "belge.pdf",
+    "appliedAt": "2026-12-28T19:56:00Z",
+    "decidedAt": null
+  }
+}
+```
+
+Başvuru yoksa `application` null olur. `GET /api/participations` ve `POST` aynı `application` biçimini kullanır. `status`: `Pending`, `Approved`, `Rejected` veya `Cancelled`.
+
+### Yönetici ve ilgili kulübün yetkilisi
+
+| Uç nokta | İşlev | Başarılı |
+|---|---|---|
+| `GET /api/events/{id}/participants?status=&page=1&pageSize=20` | Başvurular: `items` (`id`, `fullName`, `email`, `status`, `note`, `documentName`, `appliedAt`, `decidedAt`), `totalCount`, `capacity`, `occupied` | 200 |
+| `PUT /api/events/{id}/participants/{participantId}` | Karar; gövde `{ "status": "Approved" }` veya `"Rejected"` | 204 |
+| `GET /api/events/{id}/participants/{participantId}/document` | Başvuru belgesini indirir | 200 |
+
+### Hatalar
+
+- 400: Geçersiz not, karar, filtre, sayfa veya belge (yalnız PDF, JPG, PNG; en fazla 5 MB).
+- 403: Rol uygun değil veya etkinlik başka kulübün.
+- 404: Etkinlik (öğrenci için taslak dahil), başvuru veya belge yok.
+- 409: Kontenjan dolu, zaten başvurulmuş, başvuru reddedilmiş, etkinlik iptal edilmiş ya da tarihi geçmiş, belge karardan sonra değiştirilmek istenmiş. Neden `message` alanındadır.

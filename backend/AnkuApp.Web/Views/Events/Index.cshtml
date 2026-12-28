@@ -125,11 +125,12 @@ else
                         </td>
                         <td class="d-none d-md-table-cell">@e.ClubName</td>
                         <td class="text-nowrap">@PortalTime.Format(e.EventDate)</td>
-                        <td class="d-none d-lg-table-cell text-end">@(e.Capacity?.ToString() ?? "-")</td>
+                        <td class="d-none d-lg-table-cell text-end">@e.Occupied / @(e.Capacity?.ToString() ?? "-")</td>
                         <td class="d-none d-sm-table-cell">
                             <span class="badge @EventStatuses.BadgeClass(e.Status)">@EventStatuses.DisplayName(e.Status)</span>
                         </td>
                         <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary d-none d-md-inline-block" asp-action="Participants" asp-route-id="@e.Id">Başvurular</a>
                             @if (Model.Past)
                             {
                                 <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@e.Id" asp-route-returnUrl="@here">Ayrıntı</a>

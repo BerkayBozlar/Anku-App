@@ -34,7 +34,7 @@
                     <dt class="col-sm-4">Tarih</dt>
                     <dd class="col-sm-8">@PortalTime.Format(Model.EventDate) <span class="text-muted small">(Türkiye saati)</span></dd>
                     <dt class="col-sm-4">Kontenjan</dt>
-                    <dd class="col-sm-8">@(Model.Capacity?.ToString() ?? "-")</dd>
+                    <dd class="col-sm-8">@Model.Occupied / @(Model.Capacity?.ToString() ?? "-") dolu</dd>
                     <dt class="col-sm-4">Konum</dt>
                     <dd class="col-sm-8">@(Model.CampusLocationName ?? "-")</dd>
                     <dt class="col-sm-4">Açıklama</dt>
@@ -42,6 +42,7 @@
                 </dl>
             </div>
             <div class="card-footer bg-transparent d-flex flex-column flex-sm-row gap-2 justify-content-end">
+                <a class="btn btn-anku" asp-action="Participants" asp-route-id="@Model.Id">Başvurular</a>
                 @if (!past)
                 {
                     <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Düzenle</a>

@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Windows PowerShell modül önbelleği (yanlışlıkla depo köküne yazılabiliyor)
 Microsoft/Windows/PowerShell/
+
+# Etkinlik başvurularında yüklenen belgeler
+backend/AnkuApp.Api/App_Data/
