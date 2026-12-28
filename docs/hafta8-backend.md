@@ -48,8 +48,8 @@ dotnet run --project backend/AnkuApp.Api --launch-profile http
 
 - Etkinlik ayrıntısında `GET /api/events/{id}/participation` yeterlidir: `canApply` düğmeyi açar, `message` kapalı olma nedenidir, `application` öğrencinin başvurusudur.
 - 409 yanıtındaki `message` kullanıcıya olduğu gibi gösterilebilir.
-- Belge `multipart/form-data` içinde `file` alanıyla, başvurudan sonra ayrı istekle gönderilir. PDF seçmek için `image_picker` yetmez, dosya seçici paketi gerekir.
-- Giriş kilidi 429 döner; mobil giriş ekranı şu an bu yanıttaki `message` yerine genel hata gösterir.
+- Belge `multipart/form-data` içinde `file` alanıyla, başvurudan sonra ayrı istekle gönderilir. PDF de seçilebilsin diye `file_picker` kullanılır.
+- Giriş kilidi 429 döner; mobil giriş ekranı yanıttaki `message` metnini gösterir.
 
 ## Doğrulama
 
@@ -60,4 +60,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Test-Week8Integr
 
 `-CreateStudents` eşzamanlı başvuruyu ve giriş kilidini de dener. Silinemeyen öğrenci hesapları açtığı için yalnız geçici bir veritabanında kullanılmalıdır.
 
-28 Aralık 2026 sonuçları: 114 birim testi ve `-CreateStudents` ile portal dahil 36 entegrasyon kontrolü başarılı. Önceki haftaların 45, 35, 36 ve 27 kontrolü de geçti; resmî kaynaklara bağlanan `-CheckSources` kontrolleri çalıştırılmadı. Migration geçici bir veritabanında uygulandı, geri alındı ve yeniden uygulandı.
+28 Aralık 2026 sonuçları: 114 birim testi ve `-CreateStudents` ile portal dahil 36 entegrasyon kontrolü başarılı (kulüp takibi ve bildirimler eklenince 49). Önceki haftaların 45, 35, 36 ve 27 kontrolü de geçti; resmî kaynaklara bağlanan `-CheckSources` kontrolleri çalıştırılmadı. Migration geçici bir veritabanında uygulandı, geri alındı ve yeniden uygulandı.

@@ -49,6 +49,8 @@ String _messageFor(DioException e, String notFound) {
       return 'Bu işlem için yetkiniz yok.';
     case 404:
       return notFound;
+    case 409:
+      return apiMessage(data) ?? 'İşlem şu anki durumla çakışıyor.';
     case 503:
       return apiMessage(data) ?? 'Hizmet şu anda kullanılamıyor.';
   }

@@ -63,6 +63,7 @@ class _Api {
       final matches = clubs.where((club) => club['id'] == id);
       return matches.isEmpty ? (404, null) : (200, matches.single);
     }
+    if (options.path.endsWith('/participation')) return (404, null);
     if (options.path.startsWith('/api/events/')) {
       final id = int.parse(options.path.split('/').last);
       final matches = events.where((event) => event['id'] == id);

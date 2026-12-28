@@ -3,20 +3,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_client.dart';
+import '../auth/session_controller.dart';
 import '../clubs/club_models.dart';
 import '../clubs/clubs_repository.dart';
 import 'discovery_states.dart';
 import 'event_feed_view.dart';
 
-class DiscoverScreen extends StatelessWidget {
+class DiscoverScreen extends ConsumerWidget {
   const DiscoverScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => DefaultTabController(
+  Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
     length: 2,
     child: Scaffold(
       appBar: AppBar(
         title: const Text('Kulüpler ve Etkinlikler'),
+        actions: [
+          if (ref.watch(isStudentProvider))
+            IconButton(
+              tooltip: 'Başvurularım',
+              icon: const Icon(Icons.assignment_outlined),
+              onPressed: () => context.push('/discover/applications'),
+            ),
+        ],
         bottom: const TabBar(
           tabs: [
             Tab(text: 'Etkinlikler'),
@@ -38,12 +47,17 @@ class _ClubsList extends ConsumerStatefulWidget {
 
 class _ClubsListState extends ConsumerState<_ClubsList> {
   String _search = '';
+  bool _onlyFollowed = false;
 
   @override
   Widget build(BuildContext context) {
     final clubs = ref.watch(clubsProvider);
     final matching = clubs.value
-        ?.where((club) => _fold(club.name).contains(_fold(_search)))
+        ?.where(
+          (club) =>
+              (!_onlyFollowed || club.isFollowing) &&
+              _fold(club.name).contains(_fold(_search)),
+        )
         .toList();
 
     return RefreshIndicator(
@@ -70,6 +84,17 @@ class _ClubsListState extends ConsumerState<_ClubsList> {
             ),
             onChanged: (value) => setState(() => _search = value.trim()),
           ),
+          if (ref.watch(isStudentProvider)) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilterChip(
+                label: const Text('Takip ettiklerim'),
+                selected: _onlyFollowed,
+                onSelected: (value) => setState(() => _onlyFollowed = value),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           if (clubs.isLoading)
             const Center(child: CircularProgressIndicator())
@@ -82,9 +107,11 @@ class _ClubsListState extends ConsumerState<_ClubsList> {
           else if (matching != null && matching.isEmpty)
             DiscoveryMessage(
               icon: Icons.groups_outlined,
-              message: _search.isEmpty
-                  ? 'Henüz kulüp eklenmemiş.'
-                  : 'Aramanıza uygun kulüp bulunamadı.',
+              message: _search.isNotEmpty
+                  ? 'Aramanıza uygun kulüp bulunamadı.'
+                  : _onlyFollowed
+                  ? 'Henüz bir kulübü takip etmiyorsunuz.'
+                  : 'Henüz kulüp eklenmemiş.',
             )
           else if (matching != null)
             for (final club in matching) _ClubCard(club: club),
@@ -108,7 +135,9 @@ class _ClubCard extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 12),
     child: ListTile(
       contentPadding: const EdgeInsets.all(16),
-      leading: const Icon(Icons.groups_outlined),
+      leading: club.isFollowing
+          ? const Icon(Icons.how_to_reg, semanticLabel: 'Takip ediliyor')
+          : const Icon(Icons.groups_outlined),
       title: Text(club.name),
       subtitle: club.description?.isNotEmpty == true
           ? Text(

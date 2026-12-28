@@ -12,4 +12,6 @@ public class Club
     public ApplicationUser? AuthorizedUser { get; set; }
     public ICollection<Event> Events { get; set; }
     = new List<Event>();
+    public ICollection<ClubFollower> Followers { get; set; }
+    = new List<ClubFollower>();
 }

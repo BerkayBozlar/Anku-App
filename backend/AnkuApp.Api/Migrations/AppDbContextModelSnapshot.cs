@@ -17,7 +17,7 @@ namespace AnkuApp.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -188,6 +188,9 @@ namespace AnkuApp.Api.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<DateTime?>("NotificationsSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
 
@@ -302,6 +305,24 @@ namespace AnkuApp.Api.Migrations
                     b.ToTable("Clubs");
                 });
 
+            modelBuilder.Entity("AnkuApp.Api.Models.ClubFollower", b =>
+                {
+                    b.Property<int>("ClubId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("FollowedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("ClubId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ClubFollowers");
+                });
+
             modelBuilder.Entity("AnkuApp.Api.Models.ContentSyncState", b =>
                 {
                     b.Property<string>("Id")
@@ -351,6 +372,9 @@ namespace AnkuApp.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("StatusChangedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -599,6 +623,25 @@ namespace AnkuApp.Api.Migrations
                     b.Navigation("AuthorizedUser");
                 });
 
+            modelBuilder.Entity("AnkuApp.Api.Models.ClubFollower", b =>
+                {
+                    b.HasOne("AnkuApp.Api.Models.Club", "Club")
+                        .WithMany("Followers")
+                        .HasForeignKey("ClubId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AnkuApp.Api.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Club");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("AnkuApp.Api.Models.Event", b =>
                 {
                     b.HasOne("AnkuApp.Api.Models.CampusLocation", "CampusLocation")
@@ -695,6 +738,8 @@ namespace AnkuApp.Api.Migrations
             modelBuilder.Entity("AnkuApp.Api.Models.Club", b =>
                 {
                     b.Navigation("Events");
+
+                    b.Navigation("Followers");
                 });
 
             modelBuilder.Entity("AnkuApp.Api.Models.Event", b =>

@@ -29,6 +29,7 @@ class ClubEvent {
     this.campusLocationName,
     this.description,
     this.capacity,
+    this.occupied,
   });
 
   factory ClubEvent.fromJson(Map<String, dynamic> json) {
@@ -42,6 +43,7 @@ class ClubEvent {
       description: json['description'] as String?,
       eventDate: DateTime.parse(json['eventDate'] as String).toUtc(),
       capacity: json['capacity'] as int?,
+      occupied: json['occupied'] as int?,
       status: EventStatus.fromApi(json['status'] as String?),
     );
   }
@@ -57,6 +59,9 @@ class ClubEvent {
   /// UTC; ekranda `toLocal()` ile gösterilir.
   final DateTime eventDate;
   final int? capacity;
+
+  /// Bekleyen ve onaylanan başvurular; ekleme yanıtında bulunmaz.
+  final int? occupied;
   final EventStatus status;
 }
 

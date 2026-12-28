@@ -33,6 +33,11 @@ class SessionController extends AsyncNotifier<AuthSession?> {
   }
 }
 
+/// Takip ve başvuru yalnız öğrenciye açıktır.
+final isStudentProvider = Provider<bool>(
+  (ref) => ref.watch(sessionProvider).value?.user.role == UserRole.ogrenci,
+);
+
 final sessionProvider = AsyncNotifierProvider<SessionController, AuthSession?>(
   SessionController.new,
 );

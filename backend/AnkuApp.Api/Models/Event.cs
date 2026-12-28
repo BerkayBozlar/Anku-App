@@ -27,5 +27,8 @@ public class Event
 
     public EventStatus Status { get; set; } = EventStatus.Draft;
 
+    /// <summary>Yayımlanma veya iptal anı; bildirimler buna göre sıralanır. Eski kayıtlarda boştur.</summary>
+    public DateTime? StatusChangedAt { get; set; }
+
     public ICollection<EventParticipant> Participants { get; set; } = new List<EventParticipant>();
 }

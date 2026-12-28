@@ -177,6 +177,42 @@ try {
     Check (-not (Api GET $mine $student).canApply) 'Iptal edilen etkinlikte karar ve basvuru kapanir'
     Api PUT "/api/events/$own" $manager (EventBody $clubIds[0]) -Expected 204 | Out-Null
 
+    # Kulup takibi ve bildirimler
+    $follow = "/api/clubs/$($clubIds[0])/follow"
+    Api PUT $follow -Expected 401 | Out-Null
+    foreach ($token in @($admin, $manager)) { Api PUT $follow $token -Expected 403 | Out-Null }
+    Api PUT '/api/clubs/2147483647/follow' $student -Expected 404 | Out-Null
+    Check $true 'Yalniz ogrenci var olan kulubu takip eder'
+    foreach ($i in 1..2) { Api PUT $follow $student -Expected 204 | Out-Null }
+    $club = Api GET "/api/clubs/$($clubIds[0])" $student
+    $listed = Api GET '/api/clubs' $student | ForEach-Object { $_ } | Where-Object { $_.id -eq $clubIds[0] }
+    Check ($club.isFollowing -and $club.followerCount -eq 1 -and $listed.isFollowing -and $listed.followerCount -eq 1) 'Takip bir kez sayilir, liste ve ayrintida gorunur'
+    Check (-not (Api GET "/api/clubs/$($clubIds[0])" $manager).isFollowing) 'Takip durumu kisiye ozeldir'
+    function Mine([string]$Type) { return @((Api GET '/api/notifications' $student).items | Where-Object { $_.type -eq $Type -and $_.eventId -in $eventIds }) }
+    Check (@(Mine 'NewEvent' | Where-Object { $_.eventId -eq $ownDraft }).Count -eq 0) 'Taslak etkinlik bildirilmez'
+    Api PUT "/api/events/$ownDraft" $manager (EventBody $clubIds[0]) -Expected 204 | Out-Null
+    $new = @(Mine 'NewEvent' | Where-Object { $_.eventId -eq $ownDraft })
+    Check ($new.Count -eq 1 -and $new[0].isNew -and $new[0].source -eq "Week8 Own $tag") 'Takip edilen kulubun yayimladigi etkinlik bildirilir'
+    Api PUT "/api/events/$otherDraft" $admin (EventBody $clubIds[1]) -Expected 204 | Out-Null
+    Check (@(Mine 'NewEvent' | Where-Object { $_.eventId -in $other, $otherDraft }).Count -eq 0) 'Takip edilmeyen kulubun etkinligi bildirilmez'
+    Check (@(Mine 'ApplicationApproved' | Where-Object { $_.eventId -eq $own }).Count -eq 1) 'Basvuru karari bildirilir'
+    $seenUntil = (Api GET '/api/notifications' $student).items[0].date
+    Api PUT '/api/notifications/seen' $student @{until=$seenUntil} -Expected 204 | Out-Null
+    Check ((Api GET '/api/notifications' $student).unreadCount -eq 0) 'Gorulen bildirimler okunmus sayilir'
+    Api PUT '/api/notifications/seen' $student @{} -Expected 400 | Out-Null
+    Api PUT '/api/notifications/seen' $student @{until='2020-01-01T00:00:00Z'} -Expected 204 | Out-Null
+    Check ((Api GET '/api/notifications' $student).unreadCount -eq 0) 'Eski okunma zamani yenisini geri almaz'
+    Api PUT "/api/events/$own" $manager $cancelled -Expected 204 | Out-Null
+    $state = Api GET '/api/notifications' $student
+    Check ($state.unreadCount -eq 1 -and $state.items[0].type -eq 'EventCancelled' -and $state.items[0].eventId -eq $own) 'Basvurulan etkinligin iptali yeni bildirim olur'
+    Api PUT "/api/events/$own" $manager (EventBody $clubIds[0]) -Expected 204 | Out-Null
+    foreach ($i in 1..2) { Api DELETE $follow $student -Expected 204 | Out-Null }
+    Check ((Api GET "/api/clubs/$($clubIds[0])" $student).followerCount -eq 0 -and @(Mine 'NewEvent').Count -eq 0) 'Takip birakilinca kulubun bildirimleri kalkar'
+    Api PUT $follow $student -Expected 204 | Out-Null
+    Check (@(Mine 'NewEvent').Count -eq 0) 'Takipten once yayimlanan etkinlik bildirilmez'
+    Api GET '/api/notifications' -Expected 401 | Out-Null
+    Check ($null -ne (Api GET '/api/notifications' $manager).items) 'Bildirimler JWT ister, diger roller de okuyabilir'
+
     if ($CreateStudents) {
         $password = 'Aa1!' + [Guid]::NewGuid().ToString('N')
         $tokens = foreach ($i in 1..8) {

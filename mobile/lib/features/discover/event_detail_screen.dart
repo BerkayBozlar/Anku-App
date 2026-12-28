@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../auth/session_controller.dart';
 import '../events/event_models.dart';
 import '../events/events_repository.dart';
+import '../participation/participation_repository.dart';
+import '../participation/participation_section.dart';
 import 'discovery_states.dart';
 
 final eventDetailsProvider = FutureProvider.autoDispose.family<ClubEvent, int>(
@@ -42,6 +45,7 @@ class EventDetailScreen extends ConsumerWidget {
               onRefresh: () async {
                 try {
                   ref.invalidate(provider);
+                  ref.invalidate(eventParticipationProvider(eventId));
                   await ref.read(provider.future);
                 } on EventsException {
                   // Provider hata durumunu aşağıdaki yeniden deneme ekranında sunar.
@@ -99,12 +103,18 @@ class EventDetailScreen extends ConsumerWidget {
                           subtitle: Text(
                             value.capacity == null
                                 ? 'Kontenjan belirtilmemiş.'
-                                : '${value.capacity} kişi',
+                                : value.occupied == null
+                                ? '${value.capacity} kişi'
+                                : '${value.occupied} / ${value.capacity} dolu',
                           ),
                         ),
                       ],
                     ),
                   ),
+                  if (ref.watch(isStudentProvider)) ...[
+                    const SizedBox(height: 16),
+                    ParticipationSection(eventId: eventId),
+                  ],
                   const SizedBox(height: 16),
                   Text(
                     'Etkinlik hakkında',
