@@ -192,6 +192,7 @@ public class EventsController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [Authorize(Roles = "Yönetici,Kulüp Yetkilisi")]
     public async Task<IActionResult> Create(
         [FromBody] EventUpsertRequest request)
@@ -301,6 +302,7 @@ public class EventsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [Authorize(Roles = "Yönetici,Kulüp Yetkilisi")]
     public async Task<IActionResult> Update(
         int id,
@@ -435,6 +437,7 @@ public class EventsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [Authorize(Roles = "Yönetici,Kulüp Yetkilisi")]
     public async Task<IActionResult> Delete(int id)
     {

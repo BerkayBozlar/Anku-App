@@ -95,6 +95,7 @@ public class ClubsController : ControllerBase
     // Tekrarlanan istek ilk takip tarihini değiştirmez.
     [Authorize(Roles = StudentRole)]
     [HttpPut("{id:int}/follow")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Follow(int id)
     {
         if (!await _db.Clubs.AnyAsync(c => c.Id == id))
@@ -115,6 +116,7 @@ public class ClubsController : ControllerBase
 
     [Authorize(Roles = StudentRole)]
     [HttpDelete("{id:int}/follow")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Unfollow(int id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -128,6 +130,7 @@ public class ClubsController : ControllerBase
 
     [Authorize(Roles = AdminRole)]
     [HttpPost]
+    [ProducesResponseType<ClubResponse>(StatusCodes.Status201Created)]
     public async Task<ActionResult<ClubResponse>> Create(
         [FromBody] ClubRequest request)
     {
@@ -152,6 +155,7 @@ public class ClubsController : ControllerBase
     // yetkili kullanıcıyı yalnızca yönetici değiştirir.
     [Authorize(Roles = AdminRole + "," + ClubManagerRole)]
     [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Update(
         int id,
         [FromBody] ClubRequest request)
@@ -185,6 +189,7 @@ public class ClubsController : ControllerBase
 
     [Authorize(Roles = AdminRole)]
     [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(int id)
     {
         var club = await _db.Clubs.FindAsync(id);

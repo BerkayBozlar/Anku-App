@@ -35,6 +35,7 @@ public class MealMenusController(AppDbContext db, ContentSyncService sync) : Con
         await db.MealMenus.AsNoTracking().SingleOrDefaultAsync(m => m.Id == id, ct) is { } item ? Ok(item) : NotFound();
 
     [HttpPost, Authorize(Roles = "Yönetici")]
+    [ProducesResponseType<MealMenu>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(MealMenuRequest request, CancellationToken ct)
     {
         var item = new MealMenu();
@@ -45,6 +46,7 @@ public class MealMenusController(AppDbContext db, ContentSyncService sync) : Con
     }
 
     [HttpPut("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Update(int id, MealMenuRequest request, CancellationToken ct)
     {
         var item = await db.MealMenus.FindAsync([id], ct);
@@ -54,6 +56,7 @@ public class MealMenusController(AppDbContext db, ContentSyncService sync) : Con
     }
 
     [HttpDelete("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var item = await db.MealMenus.FindAsync([id], ct);

@@ -86,6 +86,11 @@ builder.Services.AddOpenApi(options =>
     // Swagger'da Bearer JWT kimlik doğrulamasını tanımla.
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
+        document.Info.Title = "AnküApp API";
+        document.Info.Description =
+            "Ankara Üniversitesi kampüs uygulaması ve yönetim portalı. " +
+            "POST /api/auth/login ile oturum açın ve accessToken değerini Authorize alanına yapıştırın. " +
+            "Kullanıcı rolü ve kayıt sahipliği, işlem sırasında ayrıca denetlenir.";
         document.Components ??= new OpenApiComponents();
 
         document.Components.SecuritySchemes ??=
@@ -108,15 +113,13 @@ builder.Services.AddOpenApi(options =>
         var metadata =
             context.Description.ActionDescriptor.EndpointMetadata;
 
-        var requiresAuth = metadata
-            .OfType<IAuthorizeData>()
-            .Any();
+        var authorization = metadata.OfType<IAuthorizeData>().ToArray();
 
         var allowsAnonymous = metadata
             .OfType<IAllowAnonymous>()
             .Any();
 
-        if (requiresAuth && !allowsAnonymous)
+        if (authorization.Length > 0 && !allowsAnonymous)
         {
             operation.Security ??= [];
 
@@ -125,6 +128,29 @@ builder.Services.AddOpenApi(options =>
                 [new OpenApiSecuritySchemeReference(
                     "Bearer", context.Document)] = []
             });
+
+            operation.Responses ??= new OpenApiResponses();
+            operation.Responses.TryAdd("401", new OpenApiResponse
+            {
+                Description = "Geçerli bir JWT oturumu gerekli."
+            });
+
+            var roleGroups = authorization.Where(data => !string.IsNullOrWhiteSpace(data.Roles))
+                .Select(data => string.Join(" veya ", data.Roles!.Split(',', StringSplitOptions.TrimEntries)))
+                .Distinct()
+                .ToArray();
+            if (roleGroups.Length > 0)
+            {
+                var roles = roleGroups.Length == 1 ? roleGroups[0]
+                    : string.Join(" ve ", roleGroups.Select(group => $"({group})"));
+                operation.Description = string.IsNullOrWhiteSpace(operation.Description)
+                    ? $"Gerekli rol: {roles}."
+                    : $"{operation.Description}\n\nGerekli rol: {roles}.";
+                operation.Responses.TryAdd("403", new OpenApiResponse
+                {
+                    Description = "Bu işlem için yetkiniz yok."
+                });
+            }
         }
 
         return Task.CompletedTask;
@@ -282,10 +308,11 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.MapGet("/api/health", () =>
-    Results.Ok(new
+    TypedResults.Ok(new
     {
         status = "ok",
         application = "AnkuApp.Api"
-    }));
+    }))
+    .WithSummary("API'nin çalıştığını kontrol eder.");
     
 app.Run();

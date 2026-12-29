@@ -46,6 +46,7 @@ public class AcademicCalendarController(AppDbContext db, ContentSyncService sync
         await db.AcademicCalendarEntries.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, ct) is { } item ? Ok(item) : NotFound();
 
     [HttpPost, Authorize(Roles = "Yönetici")]
+    [ProducesResponseType<AcademicCalendarEntry>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(AcademicCalendarRequest request, CancellationToken ct)
     {
         var item = new AcademicCalendarEntry
@@ -60,6 +61,7 @@ public class AcademicCalendarController(AppDbContext db, ContentSyncService sync
     }
 
     [HttpPut("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Update(int id, AcademicCalendarRequest request, CancellationToken ct)
     {
         var item = await db.AcademicCalendarEntries.FindAsync([id], ct);
@@ -69,6 +71,7 @@ public class AcademicCalendarController(AppDbContext db, ContentSyncService sync
     }
 
     [HttpDelete("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var item = await db.AcademicCalendarEntries.FindAsync([id], ct);

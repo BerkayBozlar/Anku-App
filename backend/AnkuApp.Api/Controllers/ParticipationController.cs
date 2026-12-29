@@ -67,6 +67,7 @@ public class ParticipationController(AppDbContext db, ParticipationDocumentStore
     }
 
     [HttpPost("events/{eventId:int}/participation"), Authorize(Roles = Student)]
+    [ProducesResponseType<ParticipationResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Apply(int eventId, ParticipationRequest request, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -93,6 +94,7 @@ public class ParticipationController(AppDbContext db, ParticipationDocumentStore
     }
 
     [HttpDelete("events/{eventId:int}/participation"), Authorize(Roles = Student)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Cancel(int eventId, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -115,6 +117,7 @@ public class ParticipationController(AppDbContext db, ParticipationDocumentStore
 
     /// <summary>Belgeyi ekler veya değiştirir; yalnız başvuru beklerken yapılabilir.</summary>
     [HttpPut("events/{eventId:int}/participation/document"), Authorize(Roles = Student)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [RequestSizeLimit(MaxUploadRequestBytes), RequestFormLimits(MultipartBodyLengthLimit = MaxUploadRequestBytes)]
     public async Task<IActionResult> UploadDocument(int eventId, IFormFile file, CancellationToken ct)
     {
@@ -131,6 +134,7 @@ public class ParticipationController(AppDbContext db, ParticipationDocumentStore
     }
 
     [HttpDelete("events/{eventId:int}/participation/document"), Authorize(Roles = Student)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public Task<IActionResult> DeleteDocument(int eventId, CancellationToken ct) =>
         ChangeDocumentAsync(eventId, null, null, ct);
 
@@ -169,6 +173,7 @@ public class ParticipationController(AppDbContext db, ParticipationDocumentStore
     }
 
     [HttpPut("events/{eventId:int}/participants/{id:int}"), Authorize(Roles = Managers)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Decide(int eventId, int id, ParticipationDecisionRequest request, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);

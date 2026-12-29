@@ -83,6 +83,22 @@ try {
     $openapi = Api GET '/openapi/v1.json'
     Assert-Check ($openapi.components.securitySchemes.Bearer.scheme -eq 'bearer' -and
         $openapi.paths.'/api/events'.get.security[0].PSObject.Properties.Name -contains 'Bearer') 'OpenAPI etkinlikler icin Bearer JWT tanimlar'
+    $loginOperation = $openapi.paths.'/api/auth/login'.post
+    Assert-Check (-not $loginOperation.security -and
+        $loginOperation.responses.'429'.content.'application/json'.schema.'$ref' -eq '#/components/schemas/AuthErrorResponse' -and
+        $loginOperation.responses.'200'.content.'application/json'.schema.'$ref' -eq '#/components/schemas/LoginResponse' -and
+        $openapi.components.schemas.LoginResponse.properties.accessToken.type -eq 'string') 'OpenAPI giris, token ve kilit yanitini gosterir'
+    $eventCreate = $openapi.paths.'/api/events'.post
+    Assert-Check ($eventCreate.responses.'201' -and -not $eventCreate.responses.'200' -and
+        $eventCreate.responses.'401' -and $eventCreate.responses.'403' -and
+        $eventCreate.description -match 'Kul.p Yetkilisi') 'OpenAPI etkinlik olusturma kodunu ve yetkisini gosterir'
+    $upload = $openapi.paths.'/api/events/{eventId}/participation/document'.put
+    $fileSchema = $upload.requestBody.content.'multipart/form-data'.schema.properties.file
+    if ($fileSchema.'$ref') {
+        $fileSchema = $openapi.components.schemas.($fileSchema.'$ref'.Split('/')[-1])
+    }
+    Assert-Check ($fileSchema.format -eq 'binary' -and $upload.responses.'204' -and
+        -not $upload.responses.'200' -and -not $upload.responses.'204'.content) 'OpenAPI dosya yuklemeyi ve bos basari yanitini gosterir'
     $swagger = Invoke-WebRequest "$ApiBaseUrl/swagger/index.html" -UseBasicParsing
     Assert-Check ($swagger.StatusCode -eq 200 -and $swagger.Content.Contains('swagger-ui')) 'Swagger UI acilir'
 

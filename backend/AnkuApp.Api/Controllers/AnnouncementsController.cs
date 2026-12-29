@@ -30,6 +30,7 @@ public class AnnouncementsController(AppDbContext db, ContentSyncService sync) :
         await db.Announcements.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id, ct) is { } item ? Ok(item) : NotFound();
 
     [HttpPost, Authorize(Roles = "Yönetici")]
+    [ProducesResponseType<Announcement>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(AnnouncementRequest request, CancellationToken ct)
     {
         var item = new Announcement();
@@ -40,6 +41,7 @@ public class AnnouncementsController(AppDbContext db, ContentSyncService sync) :
     }
 
     [HttpPut("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Update(int id, AnnouncementRequest request, CancellationToken ct)
     {
         var item = await db.Announcements.FindAsync([id], ct);
@@ -49,6 +51,7 @@ public class AnnouncementsController(AppDbContext db, ContentSyncService sync) :
     }
 
     [HttpDelete("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var item = await db.Announcements.FindAsync([id], ct);

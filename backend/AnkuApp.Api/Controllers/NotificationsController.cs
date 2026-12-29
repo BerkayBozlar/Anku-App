@@ -65,6 +65,7 @@ public class NotificationsController(AppDbContext db, TimeProvider clock) : Cont
     }
 
     [HttpPut("seen")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Seen(NotificationsSeenRequest request, CancellationToken ct)
     {
         var now = clock.GetUtcNow().UtcDateTime;

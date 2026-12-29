@@ -41,6 +41,7 @@ public class CampusLocationsController(AppDbContext db) : ControllerBase
         await FindAsync(id, ct) is { } item ? Ok(item) : Missing();
 
     [HttpPost, Authorize(Roles = "Yönetici")]
+    [ProducesResponseType<CampusLocationResponse>(StatusCodes.Status201Created)]
     public async Task<IActionResult> Create(CampusLocationRequest request, CancellationToken ct)
     {
         var item = new CampusLocation();
@@ -51,6 +52,7 @@ public class CampusLocationsController(AppDbContext db) : ControllerBase
     }
 
     [HttpPut("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Update(int id, CampusLocationRequest request, CancellationToken ct)
     {
         var item = await db.CampusLocations.FindAsync([id], ct);
@@ -60,6 +62,7 @@ public class CampusLocationsController(AppDbContext db) : ControllerBase
     }
 
     [HttpDelete("{id:int}"), Authorize(Roles = "Yönetici")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         var item = await db.CampusLocations.FindAsync([id], ct);
