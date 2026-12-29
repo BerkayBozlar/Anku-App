@@ -114,7 +114,7 @@ Berkay'ın iki plan belgesindeki aynı görev, `feature/week6-academic-calendar`
 ## Hafta 9 — 23 Aralık teslim
 
 - [ ] **B+Y** Yedi modülün uçtan uca testi, farklı telefon/tablet boyutları, responsive portal kontrolü
-- [ ] **B** Backend, migration, Swagger son hali; README'de kurulum ve migration adımları
+- [x] **B** Backend, migration, Swagger son hali; README'de kurulum ve migration adımları ([9. hafta teslim rehberi](hafta9-teslim.md))
 - [ ] **Y** Mobil paket (APK), son entegrasyon, sunum
 - [ ] **B+Y** Örnek veri, final video/demo, son push
 
